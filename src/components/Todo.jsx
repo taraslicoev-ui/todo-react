@@ -1,24 +1,40 @@
+import { useState } from 'react'
 import AddTaskForm from './AddTaskForm.jsx';
 import SearchTaskForm from './SearchTaskForm.jsx';
 import TodoInfo from './TodoInfo.jsx';
 import TodoList from './TodoList.jsx';
 
 const Todo = () => {
-  const tasks = [
+  const [ tasks, setTasks ] = useState([
     { id: 'task-1', title: 'Купить молоко', isDone: false },
     { id: 'task-2', title: 'Погладить кота', isDone: true },
-  ]
+  ])
+  const [newTaskTitle, setNewTasksTitle] = useState('')
 
   const deleteAllTasks = () => {
-    console.log('Удаляем все задачи!');
+    const isConfirmed = confirm('Are you sure you want to delete all? ');
+
+    if(isConfirmed) {
+      setTasks([])
+    }
   }
 
   const deleteTask = (taskId) => {
-    console.log(`Удаляем задачу с id : ${taskId}`);
+    setTasks(
+      tasks.filter((task) => task.id !== taskId)
+    )
   }
 
   const toggleTaskComplete = (taskId, isDone) => {
-    console.log(`Задача ${taskId} ${isDone ? 'Выполнена' : 'Не выполнена'}`);
+    setTasks(
+      tasks.map((task) => {
+        if (task.id === taskId) {
+          return { ...task, isDone }
+        }
+
+        return task
+      })
+    )
   }
 
   const filterTasks = (query) => {
@@ -26,13 +42,25 @@ const Todo = () => {
   }
 
   const addTask = () => {
-    console.log('Здача добавленна!')
+    if(newTaskTitle.trim().length > 0) {
+      const newTask = {
+        id: crypto?.randomUUID() ?? Date.now().toString(),
+        title: newTaskTitle,
+        isDone: false,
+      }
+
+      setTasks([...tasks, newTask])
+      setNewTasksTitle('')
+    }
   }
 
   return (
     <div className="todo">
       <h1 className="todo__title">To Do List</h1>
-      <AddTaskForm addTask={addTask} />
+      <AddTaskForm addTask={addTask}
+        newTaskTitle={newTaskTitle}
+        setNewTasksTitle={setNewTasksTitle}
+      />
       <SearchTaskForm onSearchInput={filterTasks} />
       <TodoInfo
         total={tasks.length}
