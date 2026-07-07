@@ -3,16 +3,18 @@ const Button = (props) => {
     className = '',
     type = 'button',
     children,
-  } = props;
+    onClick,
+  } = props
 
   return (
     <button
       className={`button ${className}`}
       type={type}
+      onClick={onClick}
     >
       {children}
     </button>
   );
 };
 
-export default Button;
+export default Button
