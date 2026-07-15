@@ -49,22 +49,22 @@ const useTasks = () => {
   }, [tasks])
 
   const addTask = useCallback((title) => {
-      const newTask = {
-        title,
-        isDone: false,
-      }
+    const newTask = {
+      title,
+      isDone: false,
+    }
 
     tasksAPI.add(newTask)
-        .then((addedTask) => {
-          setTasks((prevTasks) => [...prevTasks, addedTask])
-          setNewTasksTitle('')
-          setSearchQuery( '')
-          newTaskInputRef.current.focus()
-          setDisappearingTaskId(addedTask.id)
-          setTimeout(() => {
-            setAppearingTaskId(null)
-          }, 400)
-        })
+      .then((addedTask) => {
+        setTasks((prevTasks) => [...prevTasks, addedTask])
+        setNewTaskTitle('')
+        setSearchQuery('')
+        newTaskInputRef.current.focus()
+        setAppearingTaskId(addedTask.id)
+        setTimeout(() => {
+          setAppearingTaskId(null)
+        }, 400)
+      })
   }, [])
 
   useEffect(() => {
