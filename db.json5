@@ -1,6 +1,1 @@
-{tasks:[
-  {title:'1',isDone:false,id:'q27WRabrJY0'},
-  {title:'2',isDone:false,id:'cVRK_BDOjUg'},
-  {title:'3',isDone:false,id:'zaXxvZOF4Pc'},
-  {title:'Example',isDone:false,id:'123'},
-],$schema:'./node_modules/json-server/schema.json'}
+{tasks:[{title:'1',isDone:false,id:'bcg4VlbUdc8'},{title:'2',isDone:false,id:'78vUO7zqGRk'},{title:'3',isDone:false,id:'oHmEmNj6Wmo'}],$schema:'./node_modules/json-server/schema.json'}
