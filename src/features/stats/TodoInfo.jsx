@@ -3,6 +3,7 @@ import { TasksContext } from '@/entities/todo'
 
 const TodoInfo = (props) => {
   const { styles } = props
+
   const {
     tasks,
     deleteAllTasks,
@@ -29,7 +30,7 @@ const TodoInfo = (props) => {
         </button>
       )}
     </div>
-  );
-};
+  )
+}
 
 export default memo(TodoInfo)

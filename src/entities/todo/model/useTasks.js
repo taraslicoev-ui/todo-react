@@ -1,10 +1,37 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import tasksAPI from "@/shared/api/tasks/index.js"
+import { useCallback, useEffect, useMemo, useRef, useState, useReducer } from 'react'
+import tasksAPI from '@/shared/api/tasks'
+
+const tasksReducer = (state, action) => {
+  switch (action.type) {
+    case 'SET_ALL': {
+      return Array.isArray(action.tasks) ? action.tasks : state
+    }
+    case 'ADD': {
+      return [...state, action.task]
+    }
+    case 'TOGGLE_COMPLETE': {
+      const { id, isDone } = action
+
+      return state.map((task) => {
+        return task.id === id ? { ...task, isDone } : task
+      })
+    }
+    case 'DELETE': {
+      return state.filter((task) => task.id !== action.id)
+    }
+    case 'DELETE_ALL': {
+      return []
+    }
+    default: {
+      return state
+    }
+  }
+}
 
 const useTasks = () => {
-  const [ tasks, setTasks ] = useState([])
+  const [tasks, dispatch] = useReducer(tasksReducer, [])
 
-  const [newTaskTitle, setNewTasksTitle] = useState('')
+  const [newTaskTitle, setNewTaskTitle] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [disappearingTaskId, setDisappearingTaskId] = useState(null)
   const [appearingTaskId, setAppearingTaskId] = useState(null)
@@ -12,11 +39,11 @@ const useTasks = () => {
   const newTaskInputRef = useRef(null)
 
   const deleteAllTasks = useCallback(() => {
-    const isConfirmed = confirm('Are you sure you want to delete all? ');
+    const isConfirmed = confirm('Are you sure you want to delete all?')
 
-    if(isConfirmed) {
+    if (isConfirmed) {
       tasksAPI.deleteAll(tasks)
-        .then(() => setTasks([]))
+        .then(() => dispatch({ type: 'DELETE_ALL' }))
     }
   }, [tasks])
 
@@ -25,28 +52,18 @@ const useTasks = () => {
       .then(() => {
         setDisappearingTaskId(taskId)
         setTimeout(() => {
-          setTasks(
-            tasks.filter((task) => task.id !== taskId)
-          )
+          dispatch({ type: 'DELETE', id: taskId })
           setDisappearingTaskId(null)
         }, 400)
       })
-  }, [tasks])
+  }, [])
 
   const toggleTaskComplete = useCallback((taskId, isDone) => {
-   tasksAPI.toggleComplete(taskId, isDone)
-    .then(() => {
-      setTasks(
-        tasks.map((task) => {
-          if (task.id === taskId) {
-            return { ...task, isDone }
-          }
-
-          return task
-        })
-      )
-    })
-  }, [tasks])
+    tasksAPI.toggleComplete(taskId, isDone)
+      .then(() => {
+        dispatch({ type: 'TOGGLE_COMPLETE', id: taskId, isDone })
+      })
+  }, [])
 
   const addTask = useCallback((title) => {
     const newTask = {
@@ -56,7 +73,7 @@ const useTasks = () => {
 
     tasksAPI.add(newTask)
       .then((addedTask) => {
-        setTasks((prevTasks) => [...prevTasks, addedTask])
+        dispatch({ type: 'ADD', task: addedTask })
         setNewTaskTitle('')
         setSearchQuery('')
         newTaskInputRef.current.focus()
@@ -70,13 +87,15 @@ const useTasks = () => {
   useEffect(() => {
     newTaskInputRef.current.focus()
 
-    tasksAPI.getAll().then((setTasks))
+    tasksAPI.getAll().then((serverTasks) => {
+      dispatch({ type: 'SET_ALL', tasks: serverTasks })
+    })
   }, [])
 
   const filteredTasks = useMemo(() => {
     const clearSearchQuery = searchQuery.trim().toLowerCase()
 
-    return  clearSearchQuery.length > 0
+    return clearSearchQuery.length > 0
       ? tasks.filter(({ title }) => title.toLowerCase().includes(clearSearchQuery))
       : null
   }, [searchQuery, tasks])
@@ -88,7 +107,7 @@ const useTasks = () => {
     deleteAllTasks,
     toggleTaskComplete,
     newTaskTitle,
-    setNewTasksTitle,
+    setNewTaskTitle,
     searchQuery,
     setSearchQuery,
     newTaskInputRef,
@@ -96,7 +115,6 @@ const useTasks = () => {
     disappearingTaskId,
     appearingTaskId,
   }
-
 }
 
 export default useTasks
