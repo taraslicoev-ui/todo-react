@@ -28,3 +28,4 @@ Task manager built with React: create, search and manage tasks, with a separate 
 npm i
 npm run server   # start JSON Server on port 3001
 npm run dev      # start the app
+```
